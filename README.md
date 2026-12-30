@@ -15,7 +15,7 @@ Designed from the connected **DETARA_V2** Figma file, especially the **Updated**
 
 ## Running the connected demo — Next.js + Django + SQLite
 
-Requirements: Node.js 20+, npm, Python 3.12+, internet access for **first-time package installation**. **Do not expose the server publicly.**
+Requirements: Node.js 20+, npm, Python 3.12+, internet access for **first-time package installation**. The backend is a demo and must not be used for real customer data or production.
 
 ### Windows
 
@@ -90,7 +90,32 @@ The PDF describes a **198-product clean-slate production seed**. This client dem
 
 ## Safety and access
 
-**NEVER use this demonstration backend in public production.** Admin routes are deliberately not protected by production authentication/OTP/IP policies; the customer portal is an illustrative email-based preview, not secure identity verification. All checkout data are fabricated or submitted for local testing. The backend must stay bound to local development machines. No customer PII or real payments should be entered.
+**NEVER use this demonstration backend in public production.** Admin routes are deliberately not protected by production authentication/OTP/IP policies; the customer portal is an illustrative email-based preview, not secure identity verification. A public demo deployment can be modified by anyone who finds its API URL. Use only the bundled fictional data; never enter customer PII or real payment information.
+
+## Optional Render hosting — temporary demo only
+
+This project uses its bundled SQLite database; it does not need Redis or a separate managed database. A Render persistent disk is required to keep changes after restarts. SQLite should run as a single Render instance.
+
+1. In Render, create a **Web Service** from this GitHub repository. Leave **Root Directory** blank so the service can access `backend` and `database`.
+2. Select the Python runtime.
+3. Use build command `pip install -r backend/requirements-render.txt`.
+4. Use start command `cd backend && gunicorn detara_demo.wsgi:application --bind 0.0.0.0:$PORT --workers 1`.
+5. Add a persistent disk mounted at `/var/data`.
+6. Add these environment variables, substituting your actual Render hostname and Vercel site origin:
+
+   | Key | Value |
+   |---|---|
+   | `DJANGO_SECRET_KEY` | A new, randomly generated secret |
+   | `DEMO_DEBUG` | `0` |
+   | `ALLOWED_HOSTS` | Your Render hostname only, e.g. `detara-api.onrender.com` |
+   | `CORS_ALLOWED_ORIGINS` | Your Vercel origin, e.g. `https://detara-client.vercel.app` |
+   | `DEMO_DB_PATH` | `/var/data/demo.sqlite3` |
+
+   Render provides `PORT` automatically. Do not set it yourself. Keep one service instance; SQLite is not suitable for multiple instances.
+7. Set the Render health check path to `/api/v1/health`, deploy, and copy the service's HTTPS URL.
+8. In Vercel, add `NEXT_PUBLIC_API_URL` with that Render URL (no `/api/v1` suffix), then redeploy.
+
+The persistent disk must be available on your Render plan. Without it, SQLite changes can be lost when the service restarts or is redeployed. This setup remains an insecure demo and is not suitable for production.
 
 For production, build against your existing Django ERP with server-side RBAC, TOTP, strict owner isolation, verified Stripe webhooks, GDPR controls, proper PostgreSQL 16 models, tests and audit logs — per the attached master specification.
 
