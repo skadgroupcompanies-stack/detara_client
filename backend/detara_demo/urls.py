@@ -1,0 +1,25 @@
+from django.urls import path,re_path
+from demo_api import views
+urlpatterns=[
+ path('api/v1/health',views.health),
+ path('api/v1/products',views.products),
+ path('api/v1/categories',views.categories),
+ path('api/v1/offers/active',views.offers),
+ path('api/v1/pricing/currencies',views.currencies),
+ path('api/v1/checkout/quote',views.quote),
+ path('api/v1/checkout/demo-order',views.demo_order),
+ path('api/v1/checkout/bank-transfer',views.bank_transfer),
+ path('api/v1/concierge/leads',views.enquiries),
+ path('api/v1/newsletter',views.newsletter),
+ path('api/v1/me/orders',views.my_orders),
+ path('api/v1/support/tickets',views.support),
+ path('api/v1/admin/summary',views.admin_summary),
+ path('api/v1/admin/orders',views.admin_orders),
+ path('api/v1/admin/products',views.admin_products),
+ path('api/v1/admin/enquiries',views.admin_enquiries),
+ path('api/v1/admin/events',views.admin_events),
+ re_path(r'^api/v1/products/(?P<slug>[a-z0-9-]+)$',views.product),
+ re_path(r'^api/v1/admin/orders/(?P<order_id>\d+)$',views.admin_order),
+ re_path(r'^api/v1/admin/products/(?P<product_id>\d+)$',views.admin_product),
+ re_path(r'^api/v1/me/orders/(?P<order_id>\d+)/cancel$',views.cancel_order),
+]

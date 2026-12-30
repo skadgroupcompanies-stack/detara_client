@@ -1,0 +1,20 @@
+# Local development only. Never deploy this compose configuration publicly.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - '127.0.0.1:8000:8000'
+    volumes:
+      - ./database:/workspace/database
+    environment:
+      - DEMO_DEBUG=1
+  web:
+    build: ./frontend
+    ports:
+      - '127.0.0.1:3000:3000'
+    environment:
+      - NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+    depends_on:
+      - api
